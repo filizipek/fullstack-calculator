@@ -6,3 +6,9 @@ dist/
 coverage/
 *.out
 backend/bin/
+
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+backend/coverage.html
