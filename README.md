@@ -1,4 +1,4 @@
-# Full-stack decimal calculator
+# Full-stack Decimal Calculator
 
 A React and TypeScript keypad builds expressions and sends each arithmetic operation to a Go JSON API. Use the buttons or type digits, parentheses, `+ - * / % ^` and a decimal point or comma. Enter or `=` evaluates, Backspace edits and Escape clears. Use the sign key for negative operands. The LCD scrolls horizontally for long results.
 
