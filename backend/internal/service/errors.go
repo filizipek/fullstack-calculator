@@ -14,6 +14,7 @@ const (
 	CodeExponentTooLarge    Code = "exponent_too_large"
 	CodeZeroToNegativePower Code = "zero_to_negative_power"
 	CodeResultTooLarge      Code = "result_too_large"
+	CodeInternal            Code = "internal_error"
 )
 
 // Error is the only error type the service returns. Use errors.As to obtain
@@ -28,3 +29,7 @@ func (e *Error) Error() string { return string(e.Code) + ": " + e.Message }
 
 // Unwrap exposes the underlying domain error, if there is one.
 func (e *Error) Unwrap() error { return e.cause }
+
+func newError(code Code, message string, cause error) *Error {
+	return &Error{Code: code, Message: message, cause: cause}
+}
