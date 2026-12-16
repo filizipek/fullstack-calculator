@@ -89,13 +89,7 @@ export function Calculator({ calculator }: { calculator?: Calculator }) {
 
   return (
     <section className="calculator-shell" ref={root} aria-label="Calculator">
-      <header className="calc-heading">
-        <div>
-          <p className="calc-eyebrow">DECIMAL CALCULATOR</p>
-          <h1>Calculator</h1>
-        </div>
-        <span className="calc-indicator" aria-hidden="true">●</span>
-      </header>
+      <h1 className="calc-heading">Calculator</h1>
 
       <div className="calc-display">
         <div className="calc-display-meta">
