@@ -321,3 +321,33 @@ The 11 supplied UI tests passed in an isolated React and jsdom harness. Strict T
 #### Design choices
 
 The interface uses a dark calculator body and a light, horizontally scrollable LCD. The hook cancels work on clear or unmount and suppresses stale completions. Keypad clicks avoid moving mouse focus so Enter can continue to work as equals. Keyboard users can still focus and activate buttons with Tab and Enter.
+
+## Docker support (Codex)
+
+```text
+Projeye Docker desteği ekle.
+
+1. Mevcut frontend ve backend yapılandırmasını incele.
+2. Go backend için multi-stage Dockerfile oluştur.
+3. React frontend için multi-stage Dockerfile oluştur.
+4. Production frontend'i Nginx ile sun.
+5. Nginx /api isteklerini Go backend'e yönlendirsin. Mevcut API sözleşmesini koru.
+6. Repository kökünde compose.yaml oluştur.
+7. Gerekli .dockerignore dosyalarını ekle.
+8. README'ye Docker ile çalıştırma ve durdurma komutlarını ekle.
+
+Beklenen kullanım:
+docker compose up --build
+Frontend: http://localhost:3000
+
+Docker mevcutsa build ve canlı entegrasyonu doğrula.
+Toplama ve sıfıra bölme senaryolarını test et.
+Mevcut çalışan süreçleri ve container'ları kapatma.
+
+Mevcut testleri ve build'i tekrar çalıştır.
+Gereksiz mimari değişiklik yapma.
+Başarılıysa değişiklikleri commit et.
+Güvenliyse main'e al ve normal push yap. Force push kullanma.
+
+Docker doğrulanamazsa bunu açıkça raporla.
+```

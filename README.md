@@ -2,7 +2,31 @@
 
 A React and TypeScript keypad builds expressions and sends each arithmetic operation to a Go JSON API. Use the buttons or type digits, parentheses, `+ - * / % ^` and a decimal point or comma. Enter or `=` evaluates, Backspace edits and Escape clears. Use the sign key for negative operands. The LCD scrolls horizontally for long results.
 
-## Run locally
+## Run with Docker Compose
+
+Install Docker with Compose v2. From the repository root, run
+
+```sh
+docker compose up --build
+```
+
+Open http://localhost:3000 after the Go health check passes. No local Go or Node installation is required. Nginx serves the production React build and forwards `/api/` to the internal Go service on port 8080, removing the prefix. Only the frontend port is published, on loopback.
+
+In a second terminal, verify the proxy and two calculations. Expect HTTP 200 with result `"0.3"` for addition and HTTP 422 with code `division_by_zero` for division by zero.
+
+```sh
+curl http://localhost:3000/api/healthz
+curl -i -H 'Content-Type: application/json' -d '{"a":"0.1","b":"0.2"}' http://localhost:3000/api/v1/add
+curl -i -H 'Content-Type: application/json' -d '{"a":"1","b":"0"}' http://localhost:3000/api/v1/divide
+```
+
+Press Ctrl+C to stop the foreground stack. To stop and remove its containers and network, run the following from the repository root.
+
+```sh
+docker compose down
+```
+
+## Run locally without Docker
 
 Use Go 1.27.5 or later (see [go.mod](backend/go.mod)) and Node.js 22.22.2+ on the 22.x line, 24.15+ on the 24.x line, or 26+ with npm. Tested with Go 1.27.5 and Node 22.24.0. No API keys or database are required.
 

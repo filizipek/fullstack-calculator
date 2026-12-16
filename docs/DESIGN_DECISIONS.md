@@ -15,4 +15,4 @@
 | Service API | One method per operation | Explicit, easy to fake in handler tests |
 | Errors | Typed service.Error with stable codes, wrapping domain sentinels | Transport depends only on service |
 | Frontend | Classic keypad, logic in a pure reducer | Calculator logic testable without rendering |
-| Deployment | Vite proxies /api to Go during development | Production hosting needs an equivalent proxy |
+| Deployment | Vite proxies /api during development and Nginx does so in Compose | One browser origin and no published backend port in Compose |
