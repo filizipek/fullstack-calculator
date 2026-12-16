@@ -1,0 +1,115 @@
+.calculator-shell {
+  --ink: #e9edf1;
+  --muted: #aab5bf;
+  --panel: #20272e;
+  box-sizing: border-box;
+  width: min(100%, 29rem);
+  margin: 0 auto;
+  padding: clamp(1rem, 4vw, 1.65rem);
+  border: 1px solid #414b54;
+  border-radius: 1.7rem;
+  background: linear-gradient(150deg, #303942, #1d242b 72%);
+  box-shadow: 0 1.5rem 3.5rem #10182035, inset 0 1px 0 #ffffff17;
+  color: var(--ink);
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  text-align: left;
+}
+.calculator-shell *, .calculator-shell *::before, .calculator-shell *::after { box-sizing: border-box; }
+.calc-heading { display: flex; align-items: center; justify-content: space-between; margin: 0 0 1rem; }
+.calc-eyebrow {
+  margin: 0 0 .2rem;
+  color: var(--muted);
+  font-size: .65rem;
+  font-weight: 700;
+  letter-spacing: .17em;
+}
+.calc-heading h1 { margin: 0; font-size: 1.65rem; font-weight: 650; line-height: 1.15; }
+.calc-indicator { color: #9bc7ac; font-size: .9rem; text-shadow: 0 0 .7rem #9bc7ac80; }
+.calc-display {
+  min-width: 0;
+  padding: .85rem 1rem .6rem;
+  border: 1px solid #92a493;
+  border-radius: .85rem;
+  background: linear-gradient(160deg, #e2edda, #c7d8bf);
+  color: #23352a;
+  box-shadow: inset 0 2px 5px #354c3830, 0 1px 0 #ffffff19;
+  direction: ltr;
+}
+.calc-display-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: .5rem;
+  color: #415747;
+  font: 700 .65rem/1.4 ui-monospace, "SFMono-Regular", Consolas, monospace;
+  letter-spacing: .07em;
+}
+.calc-scroll {
+  min-width: 0;
+  overflow-x: auto;
+  white-space: pre;
+  text-align: right;
+  scrollbar-width: thin;
+  scrollbar-color: #809781 transparent;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+.calc-line { display: block; width: max-content; min-width: 100%; text-align: right; }
+.calc-expression { min-height: 1.6rem; margin-top: .65rem; font-size: .95rem; }
+.calc-value { min-height: 2.6rem; font-size: clamp(1.7rem, 6vw, 2.35rem); font-weight: 600; line-height: 1.2; }
+.calc-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.calc-status { overflow-wrap: anywhere; min-height: 1rem; margin-top: .35rem; color: #415747; font-size: .72rem; line-height: 1.35; }
+.calc-functions, .calc-numbers { display: grid; gap: .5rem; }
+.calc-functions { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 1rem; }
+.calc-numbers { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: .65rem; }
+.calc-key {
+  appearance: none;
+  min-width: 0;
+  min-height: 2.8rem;
+  padding: .25rem;
+  border: 1px solid #505b65;
+  border-radius: .65rem;
+  background: #343e48;
+  color: #e9edf1;
+  box-shadow: inset 0 1px 0 #ffffff16, 0 2px 0 #161c22;
+  line-height: 1.1;
+  font-family: inherit;
+  font-size: .95rem;
+  font-weight: 650;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.calc-numbers .calc-key { min-height: 3.45rem; font-size: 1.25rem; }
+.calc-key--number { background: #e3e8e9; border-color: #c4cdd1; color: #242d35; }
+.calc-key--operator { background: #465663; border-color: #647581; color: #f3f6f8; }
+.calc-key--clear { background: #644448; border-color: #80585d; color: #fff0ee; }
+.calc-key--equals { background: #e7a84f; border-color: #f5bd72; color: #2d2114; }
+.calc-key:hover:not(:disabled) { filter: brightness(1.08); }
+.calc-key:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 0 1px 3px #0003; }
+.calc-key:disabled { opacity: .55; cursor: not-allowed; }
+.calculator-shell :focus-visible { outline: 3px solid #76adf1; outline-offset: 3px; }
+@media (max-width: 360px) {
+  .calculator-shell { padding: .8rem; border-radius: 1.2rem; }
+  .calc-functions, .calc-numbers { gap: .35rem; }
+  .calc-key { font-size: .8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .calculator-shell * { scroll-behavior: auto; }
+}
+
+.calculator-page {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  padding: clamp(.75rem, 3vw, 2rem);
+  background: radial-gradient(ellipse at 50% 20%, #f5f3ec, #dce2e4 80%);
+}
