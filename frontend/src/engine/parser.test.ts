@@ -1,33 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { MAX_TOKENS, parse, withClosedGroups, type ParseErrorCode } from './parser';
-import type { Node, Token } from './types';
-
-// Test helper: whitespace-separated tokens, so "5 - -3" is unambiguous.
-function lex(src: string): Token[] {
-  return src
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((s): Token => {
-      switch (s) {
-        case '(':
-          return { kind: 'open' };
-        case ')':
-          return { kind: 'close' };
-        case '√(':
-          return { kind: 'sqrt' };
-        case '+':
-        case '-':
-        case '*':
-        case '/':
-        case '%':
-        case '^':
-          return { kind: 'operator', op: s };
-        default:
-          return { kind: 'number', text: s };
-      }
-    });
-}
+import { lex } from './testing';
+import type { Node } from './types';
 
 // Prefix notation makes tree shape easy to assert: "2 + 3 * 4" -> "(+ 2 (* 3 4))".
 function show(n: Node): string {

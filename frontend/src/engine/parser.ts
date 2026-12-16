@@ -70,6 +70,13 @@ function isOp(t: Token | undefined, ...ops: Operator[]): t is OperatorToken {
   return t?.kind === 'operator' && ops.includes(t.op);
 }
 
+function binary(op: Operator, left: Node, right: Node): Node {
+  return {
+    type: 'binary', op, left, right,
+    span: { start: left.span.start, end: right.span.end },
+  };
+}
+
 function parseTokens(tokens: readonly Token[]): Node {
   let pos = 0;
   const peek = (): Token | undefined => tokens[pos];
@@ -78,7 +85,7 @@ function parseTokens(tokens: readonly Token[]): Node {
     let left = term();
     for (let t = peek(); isOp(t, '+', '-'); t = peek()) {
       pos++;
-      left = { type: 'binary', op: t.op, left, right: term() };
+      left = binary(t.op, left, term());
     }
     return left;
   };
@@ -87,7 +94,7 @@ function parseTokens(tokens: readonly Token[]): Node {
     let left = power();
     for (let t = peek(); isOp(t, '*', '/', '%'); t = peek()) {
       pos++;
-      left = { type: 'binary', op: t.op, left, right: power() };
+      left = binary(t.op, left, power());
     }
     return left;
   };
@@ -96,7 +103,7 @@ function parseTokens(tokens: readonly Token[]): Node {
     const base = atom();
     if (isOp(peek(), '^')) {
       pos++;
-      return { type: 'binary', op: '^', left: base, right: power() };
+      return binary('^', base, power());
     }
     return base;
   };
@@ -109,23 +116,22 @@ function parseTokens(tokens: readonly Token[]): Node {
   };
 
   const atom = (): Node => {
+    const start = pos;
     const t = peek();
     if (t === undefined) throw new SyntaxFailure('unexpected_end', pos);
     switch (t.kind) {
       case 'number':
         pos++;
-        return { type: 'number', value: t.text };
-      case 'sqrt': {
-        pos++;
-        const operand = expr();
-        expectClose();
-        return { type: 'sqrt', operand };
-      }
+        return { type: 'number', value: t.text, span: { start, end: pos } };
+      case 'sqrt':
       case 'open': {
         pos++;
         const inner = expr();
         expectClose();
-        return inner;
+        const span = { start, end: pos };
+        return t.kind === 'sqrt'
+          ? { type: 'sqrt', operand: inner, span }
+          : { ...inner, span };
       }
       default:
         throw new SyntaxFailure('unexpected_token', pos);

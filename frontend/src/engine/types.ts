@@ -8,7 +8,13 @@ export type Token =
   | { kind: 'sqrt' } // the "√(" key: opens a group that must be closed
   | { kind: 'close' };
 
+/** Half-open token range [start, end) in the parsed input. */
+export interface Span {
+  readonly start: number;
+  readonly end: number;
+}
+
 export type Node =
-  | { type: 'number'; value: string }
-  | { type: 'binary'; op: Operator; left: Node; right: Node }
-  | { type: 'sqrt'; operand: Node };
+  | { type: 'number'; value: string; span: Span }
+  | { type: 'binary'; op: Operator; left: Node; right: Node; span: Span }
+  | { type: 'sqrt'; operand: Node; span: Span };

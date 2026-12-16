@@ -11,7 +11,7 @@ export default mergeConfig(
       coverage: {
         provider: 'v8',
         include: ['src/**/*.{ts,tsx}'],
-        exclude: ['src/main.tsx', 'src/**/*.test.{ts,tsx}', 'src/test-setup.ts'],
+        exclude: ['src/main.tsx', 'src/**/*.test.{ts,tsx}', 'src/test-setup.ts', 'src/engine/testing.ts'],
         reporter: ['text', 'html'],
       },
     },
