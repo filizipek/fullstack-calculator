@@ -43,6 +43,12 @@
 }
 .calc-line { display: block; width: max-content; min-width: 100%; text-align: right; }
 .calc-expression { min-height: 1.6rem; margin-top: .65rem; font-size: .95rem; }
+.calc-expression .calc-line > span + span { margin-inline-start: 1ch; }
+.lcd-token--error {
+  color: #84211e;
+  text-decoration: underline 2px;
+  text-underline-offset: .15em;
+}
 .calc-value { min-height: 2.6rem; font-size: clamp(1.7rem, 6vw, 2.35rem); font-weight: 600; line-height: 1.2; }
 .calc-sr-only {
   position: absolute;

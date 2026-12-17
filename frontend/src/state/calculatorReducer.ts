@@ -36,7 +36,9 @@ export const initialState: CalculatorState = {
   nextId: 1,
 };
 
-const presets = [undefined, 2, 4, 8, 16];
+// Match service.MaxOperandLength, including the sign and decimal point.
+const maxOperandLength = 256;
+const presets = [undefined, 0, 2, 4, 8];
 
 function clear({ ans, precision, nextId }: CalculatorState): CalculatorState {
   return { ...initialState, ans, precision, nextId };
@@ -121,13 +123,13 @@ export function calculatorReducer(state: CalculatorState, action: CalculatorActi
     case 'backspace':
       return backspace(state);
     case 'digit':
-      if (afterGroup) return state;
+      if (afterGroup || entry.length >= maxOperandLength) return state;
       return { ...state, entry: entry.replace(/^(-?)0$/, '$1') + action.digit };
     case 'decimal':
-      if (afterGroup || entry.includes('.')) return state;
+      if (afterGroup || entry.length >= maxOperandLength || entry.includes('.')) return state;
       return { ...state, entry: entry + (entry === '' || entry === '-' ? '0.' : '.') };
     case 'negate':
-      if (afterGroup) return state;
+      if (afterGroup || (entry.length >= maxOperandLength && !entry.startsWith('-'))) return state;
       return { ...state, entry: entry.startsWith('-') ? entry.slice(1) : '-' + entry };
     case 'ans':
       if (afterGroup || entry || ans === null) return state;

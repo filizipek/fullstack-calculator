@@ -51,7 +51,7 @@ npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite (normally http://localhost:5173). Vite forwards `/api/*` to `http://localhost:8080` and strips `/api`. Go defaults to `HTTP_ADDR=:8080` and `SHUTDOWN_TIMEOUT=10s`. If the port changes, update [the proxy](frontend/vite.config.ts) too. For a static deployment, serve `frontend/dist` with the same reverse proxy rule.
+Open the URL printed by Vite (normally http://localhost:5173). Vite forwards `/api/*` to `http://localhost:8080` and strips `/api`. Go listens on `PORT` (1–65535, default 8080). A nonempty `HTTP_ADDR` overrides the port, for example `127.0.0.1:9090`. Set `LOG_LEVEL` to debug, info (default), warn or error, case-insensitively. `SHUTDOWN_TIMEOUT` defaults to 10s. If the port changes, update [the proxy](frontend/vite.config.ts) too. For a static deployment, serve `frontend/dist` with the same reverse proxy rule.
 
 ## REST API
 
@@ -83,7 +83,13 @@ The API rejects malformed requests and invalid operands (400), bodies over 4 KiB
 - The pure reducer manages editing, Ans and FIX. A recursive descent parser builds a tree with token ranges. Equals closes open groups. Powers associate right to left. The sign belongs to the operand, so `-2 ^ 2` gives 4.
 - A React effect evaluates the tree left to right in post-order through a Calculator interface. One request per operation keeps error order deterministic at the cost of extra round trips. AC cancels pending work. Request IDs in the reducer prevent late results from overwriting new input.
 - Go HTTP handlers decode requests, the service enforces limits and the domain performs decimal math. Percentage means a percent of b. Integer exponents range from -1000 to 1000 with a result size guard. Zero to the power zero yields one.
-- Optional integer precision (0–100, default 16) applies to division, square roots and negative powers. Ties round away from zero. FIX selects Auto, 2, 4, 8 or 16 places for each operation. Trailing zeros are omitted.
+- Optional integer precision (0–100, default 16) applies to division, square roots and negative powers. Ties round away from zero. FIX cycles through Auto, 0, 2, 4 and 8. Auto omits precision and 0 rounds to an integer. Trailing zeros are omitted.
+
+## Known limitations
+
+- Go's JSON decoder accepts duplicate keys in a request body. For repeated scalar fields, later values can replace earlier ones.
+- The evaluator sends one API request per operation in sequence, so longer expressions take proportionally longer at similar network latency.
+- Editing keys are ignored during evaluation. AC cancels the pending calculation. FIX changes apply to the next calculation.
 
 ## Verification
 
@@ -108,3 +114,19 @@ npm run build
 ```
 
 Vitest writes HTML to `frontend/coverage/index.html`. See the saved [frontend report](docs/reports/frontend.txt), [Go report](docs/reports/backend.txt), [design notes](docs/DESIGN_DECISIONS.md) and [AI prompts](docs/PROMPTS.md).
+
+## Test coverage
+
+Measured at `8b30cab3b11de0bda2482efaca48e722a3685749` with the commands above. Go passed 34 top-level tests and 492 subtests across four packages. Vitest passed 176 tests across seven files.
+
+| Go package | Statement coverage |
+|---|---:|
+| cmd/server | 74.5% |
+| internal/domain | 100.0% |
+| internal/service | 96.2% |
+| internal/transport/httpapi | 95.0% |
+| **Total** | **92.8%** |
+
+| Frontend statements | Branches | Functions | Lines |
+|---:|---:|---:|---:|
+| 95.25% | 92.52% | 100% | 97.89% |

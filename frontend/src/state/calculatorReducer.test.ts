@@ -45,6 +45,23 @@ describe('calculator reducer', () => {
     expect(press(key('decimal'), digit('5')).entry).toBe('0.5');
   });
 
+  it('stops at 256 characters and allows editing or starting another operand', () => {
+    const full = press(...Array<CalculatorAction>(256).fill(digit('9')));
+    expect(full.entry).toBe('9'.repeat(256));
+    expect(calculatorReducer(full, digit('1'))).toBe(full);
+    expect(calculatorReducer(full, key('decimal'))).toBe(full);
+    expect(calculatorReducer(full, key('negate'))).toBe(full);
+    const shorter = calculatorReducer(full, key('backspace'));
+    expect(calculatorReducer(shorter, digit('1')).entry).toBe('9'.repeat(255) + '1');
+    expect(calculatorReducer(calculatorReducer(full, op('+')), digit('2')).entry).toBe('2');
+  });
+
+  it('counts the minus sign and decimal point toward the operand limit', () => {
+    const full = press(key('negate'), key('decimal'), ...Array<CalculatorAction>(254).fill(digit('7')));
+    expect(full.entry).toBe('-0.' + '7'.repeat(253));
+    expect(calculatorReducer(full, key('negate')).entry).toBe('0.' + '7'.repeat(253));
+  });
+
   it('toggles the sign of an operand with the negative key', () => {
     expect(press(key('negate'), digit('3')).entry).toBe('-3');
     expect(press(digit('3'), key('negate'), key('negate')).entry).toBe('3');
@@ -105,7 +122,7 @@ describe('calculator reducer', () => {
 
   it('cycles FIX through auto and the selected presets', () => {
     let state = initialState;
-    for (const expected of [2, 4, 8, 16, undefined]) {
+    for (const expected of [0, 2, 4, 8, undefined]) {
       state = calculatorReducer(state, key('fix'));
       expect(state.precision).toBe(expected);
     }
@@ -116,18 +133,18 @@ describe('calculator reducer', () => {
     const result = finish(press(digit('2'), op('+'), digit('3'), key('equals')), '5');
     const fixed = calculatorReducer(result, key('fix'));
     const cleared = calculatorReducer(fixed, key('clear'));
-    expect(cleared).toMatchObject({ phase: 'editing', entry: '', tokens: [], ans: '5', precision: 2 });
+    expect(cleared).toMatchObject({ phase: 'editing', entry: '', tokens: [], ans: '5', precision: 0 });
     const next = [key('ans'), op('+'), digit('1'), key('equals')].reduce(calculatorReducer, cleared);
     expect(pending(next)).toMatchObject({
-      precision: 2, node: { type: 'binary', left: { value: '5' } },
+      precision: 0, node: { type: 'binary', left: { value: '5' } },
     });
   });
 
   it('captures precision when an evaluation starts', () => {
     const state = press(key('fix'), digit('1'), op('/'), digit('3'), key('equals'));
     const changed = calculatorReducer(state, key('fix'));
-    expect(changed.precision).toBe(4);
-    expect(pending(changed).precision).toBe(2);
+    expect(changed.precision).toBe(2);
+    expect(pending(changed).precision).toBe(0);
   });
 
   it('ignores editing keys while an evaluation is pending', () => {
