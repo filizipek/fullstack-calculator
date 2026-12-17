@@ -1,6 +1,6 @@
 # AI tools and prompts
 
-I used three tools to build and review the calculator.
+I used three tools to build and review the calculator. Chat logs of Claude and ChatGPT are clickable.
 
 | Tool | How I used it |
 |---|---|
