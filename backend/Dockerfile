@@ -6,7 +6,7 @@ COPY cmd ./cmd
 COPY internal ./internal
 RUN CGO_ENABLED=0 go build -trimpath -o /server ./cmd/server
 
-FROM alpine:3.23
+FROM alpine:3.25.1
 COPY --from=build /server /server
 USER 10001:10001
 EXPOSE 8080
