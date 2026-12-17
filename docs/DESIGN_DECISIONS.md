@@ -1,5 +1,33 @@
 # Design decisions
 
+## Calculator layers
+
+```mermaid
+flowchart TD
+    subgraph frontend["Frontend · React + TypeScript"]
+        UI["Keypad and display"] -->|Actions| State["Calculator reducer"]
+        State -->|Display state| UI
+        State -->|Tokens on equals| Parser["Expression parser"]
+        Parser -->|Syntax tree or parse error| State
+        State -->|Pending calculation| Hook["useCalculator effect"]
+        Hook -->|Result or error| State
+        Hook -->|Syntax tree and abort signal| Eval["Sequential evaluator"]
+        Eval -->|Calculator interface| Client["HTTP client"]
+    end
+
+    Client -->|"POST /api/v1/..."| Proxy["Vite in development · Nginx in Docker"]
+
+    subgraph backend["Backend · Go"]
+        Proxy -->|"POST /v1/..."| HTTP["HTTP transport · Middleware and handlers"]
+        HTTP --> Service["Service · Validation and limits"]
+        Service --> Domain["Domain · Decimal arithmetic"]
+    end
+```
+
+The evaluator makes one request per operation. For `2 + 3 × 4`, it requests multiplication first, then sends `2` and `12` for addition. The hook dispatches the final result to the reducer, which updates the display to `14`.
+
+## Decisions and rationale
+
 | Area | Decision | Rationale |
 |---|---|---|
 | API shape | One endpoint per operation (POST /v1/add, /v1/divide, ...) | Simple, explicit contracts per operation |
