@@ -1,7 +1,8 @@
-github.com/filizipek/calculator/backend/cmd/server/config.go:14:			loadConfig		100.0%
-github.com/filizipek/calculator/backend/cmd/server/main.go:18:				main			0.0%
-github.com/filizipek/calculator/backend/cmd/server/main.go:26:				run			72.7%
-github.com/filizipek/calculator/backend/cmd/server/main.go:52:				serve			76.9%
+github.com/filizipek/calculator/backend/cmd/server/config.go:18:			loadConfig		100.0%
+github.com/filizipek/calculator/backend/cmd/server/main.go:19:				newLogger		100.0%
+github.com/filizipek/calculator/backend/cmd/server/main.go:23:				main			0.0%
+github.com/filizipek/calculator/backend/cmd/server/main.go:36:				run			75.0%
+github.com/filizipek/calculator/backend/cmd/server/main.go:58:				serve			76.9%
 github.com/filizipek/calculator/backend/internal/domain/domain.go:25:			Add			100.0%
 github.com/filizipek/calculator/backend/internal/domain/domain.go:28:			Sub			100.0%
 github.com/filizipek/calculator/backend/internal/domain/domain.go:31:			Mul			100.0%
@@ -49,4 +50,4 @@ github.com/filizipek/calculator/backend/internal/transport/httpapi/middleware.go
 github.com/filizipek/calculator/backend/internal/transport/httpapi/middleware.go:51:	Write			66.7%
 github.com/filizipek/calculator/backend/internal/transport/httpapi/middleware.go:58:	logRequests		88.9%
 github.com/filizipek/calculator/backend/internal/transport/httpapi/middleware.go:73:	recoverPanic		80.0%
-total:											(statements)		93.4%
+total:											(statements)		92.8%

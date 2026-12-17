@@ -15,4 +15,10 @@
 | Service API | One method per operation | Explicit, easy to fake in handler tests |
 | Errors | Typed service.Error with stable codes, wrapping domain sentinels | Transport depends only on service |
 | Frontend | Classic keypad, logic in a pure reducer | Calculator logic testable without rendering |
-| Deployment | Vite proxies /api during development and Nginx does so in Compose | One browser origin and no published backend port in Compose |
+| FIX presets | Auto → 0 → 2 → 4 → 8 → Auto | Auto omits precision, using the server default of 16. Zero explicitly rounds to an integer. |
+| Input during evaluation | Ignore editing keys, allow AC and FIX | AC cancels the pending request. FIX updates the next calculation while the current one keeps its precision snapshot. |
+| Server configuration | `PORT` defaults to 8080 and accepts 1–65535. A nonempty `HTTP_ADDR` takes precedence, even over an invalid port. | Supports both a simple port and explicit host binding. |
+| Logging and shutdown | `LOG_LEVEL` accepts debug, info (default), warn or error without regard to case. `SHUTDOWN_TIMEOUT` accepts a positive Go duration and defaults to 10s. | Operators can filter JSON logs and bound request draining. |
+| Request IDs | For each request the Go middleware generates a fresh `crypto/rand.Text()` ID, sets the response header `X-Request-ID` and stores the ID in the request context. It ignores any incoming ID for correlation. | Callers cannot choose the ID used in server logs. |
+| Error envelope | Go API errors include `error.request_id` alongside `code` and `message`. | Correlate a failure with its response header and structured logs. |
+| Nginx proxy | In Compose, Nginx serves the React build and strips `/api/` to the upstream root via `proxy_pass http://backend:8080/`. Vite strips the same prefix during development. | The browser uses one origin. Only Nginx is published on localhost port 3000. |
