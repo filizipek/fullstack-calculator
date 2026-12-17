@@ -105,7 +105,7 @@ describe('calculator reducer', () => {
 
   it('cycles FIX through auto and the selected presets', () => {
     let state = initialState;
-    for (const expected of [2, 4, 8, 16, undefined]) {
+    for (const expected of [0, 2, 4, 8, undefined]) {
       state = calculatorReducer(state, key('fix'));
       expect(state.precision).toBe(expected);
     }
@@ -116,18 +116,18 @@ describe('calculator reducer', () => {
     const result = finish(press(digit('2'), op('+'), digit('3'), key('equals')), '5');
     const fixed = calculatorReducer(result, key('fix'));
     const cleared = calculatorReducer(fixed, key('clear'));
-    expect(cleared).toMatchObject({ phase: 'editing', entry: '', tokens: [], ans: '5', precision: 2 });
+    expect(cleared).toMatchObject({ phase: 'editing', entry: '', tokens: [], ans: '5', precision: 0 });
     const next = [key('ans'), op('+'), digit('1'), key('equals')].reduce(calculatorReducer, cleared);
     expect(pending(next)).toMatchObject({
-      precision: 2, node: { type: 'binary', left: { value: '5' } },
+      precision: 0, node: { type: 'binary', left: { value: '5' } },
     });
   });
 
   it('captures precision when an evaluation starts', () => {
     const state = press(key('fix'), digit('1'), op('/'), digit('3'), key('equals'));
     const changed = calculatorReducer(state, key('fix'));
-    expect(changed.precision).toBe(4);
-    expect(pending(changed).precision).toBe(2);
+    expect(changed.precision).toBe(2);
+    expect(pending(changed).precision).toBe(0);
   });
 
   it('ignores editing keys while an evaluation is pending', () => {

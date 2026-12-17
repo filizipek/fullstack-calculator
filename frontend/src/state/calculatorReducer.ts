@@ -36,7 +36,7 @@ export const initialState: CalculatorState = {
   nextId: 1,
 };
 
-const presets = [undefined, 2, 4, 8, 16];
+const presets = [undefined, 0, 2, 4, 8];
 
 function clear({ ans, precision, nextId }: CalculatorState): CalculatorState {
   return { ...initialState, ans, precision, nextId };

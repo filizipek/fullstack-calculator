@@ -73,10 +73,21 @@ describe('calculator interface', () => {
     expect(value()).toHaveTextContent('0');
   });
 
+  it('shows FIX 0 and sends zero for integer rounding', async () => {
+    const user = userEvent.setup();
+    const calc = fakeCalculator();
+    render(<Calculator calculator={calc} />);
+    await user.click(button('Fix precision'));
+    expect(screen.getByText('FIX 0')).toBeInTheDocument();
+    await user.keyboard('1/3=');
+    await waitFor(() => expect(calc.divide).toHaveBeenCalledWith('1', '3', 0, expect.any(AbortSignal)));
+  });
+
   it('passes FIX precision and preserves every result digit', async () => {
     const user = userEvent.setup();
     const calc = fakeCalculator();
     render(<Calculator calculator={calc} />);
+    await user.click(button('Fix precision'));
     await user.click(button('Fix precision'));
     expect(screen.getByText('FIX 2')).toBeInTheDocument();
     await user.click(button('1'));
