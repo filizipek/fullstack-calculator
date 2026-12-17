@@ -1,4 +1,4 @@
-# Full-stack Decimal Calculator
+# Full-Stack Decimal Calculator
 
 A React and TypeScript calculator backed by a Go REST API. The browser parses expressions and sends each operation to Go as decimal strings, so `0.1 + 0.2` gives exactly `0.3`.
 
