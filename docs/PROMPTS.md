@@ -1,23 +1,24 @@
-# Prompts used
+# AI tools and prompts
 
-AI tooling: Claude (chat). The work was done step by step, with an
-architecture question asked and answered before each design decision.
+I used three tools to build and review the calculator.
 
-1. Initial prompt: the full assignment text, plus "ask me questions whenever
-   there is an architectural design of the system".
-2. Answers to the architecture questions (API shape, HTTP stack, numeric
-   precision, wire format, division precision, optional operations,
-   percentage semantics, layering, frontend model, deployment).
-3. Domain edge cases: precision 16/100, rounding half away from zero,
-   integer exponents with a cap of 1000.
-4. Input policy: no scientific notation, 256-character limit.
-5. Service layer: one method per operation, typed errors, Pow size guard.
+| Tool | How I used it |
+|---|---|
+| [Claude](https://claude.ai/share/3de2d66b-e244-4235-8c77-0b94eb68cda7) | Worked through design decisions one at a time, including the API, precision, error handling and architecture. Claude wrote tests that served as specifications for the service, HTTP transport, parser, evaluator and API client, and reviewed code and Codex reports. |
+| Codex | Implemented features against the specifications, ran tests and live checks, audited the project and committed changes on feature branches. |
+| [ChatGPT](https://chatgpt.com/share/6b23cb90-5f3c-83eb-b56b-323200e04578) | Helped with general development questions. I also accessed Codex through my ChatGPT account. |
+
+## How to read this log
+
+The [implementation prompts](#codex-requests) include English summaries followed by the original requests in Turkish or English. The [supplied task instructions](#supplied-zip-task-instructions) contain the specifications referenced by the API client, reducer and UI prompts. The [later reviews and fixes](#reviews-and-follow-up-work) are summarized separately.
+
+These prompts record decisions as they evolved. For example, the original reducer brief included FIX 16. The audit replaced it with FIX 0 because Auto already uses 16 decimal places. See the [README](../README.md) and [design decisions](DESIGN_DECISIONS.md) for current behavior.
 
 ## Codex requests
 
-The earlier Claude entries above are the original project notes. The complete Claude conversation and the original backend attachment were unavailable. The following user prompts are transcribed from the available Codex conversation, with formatting normalized. Local paths and IDE metadata are omitted. The final audit entry excludes the separately supplied assignment brief.
-
 ### HTTP and server
+
+**English summary:** Implement the Go HTTP middleware and server, add tests, and verify error handling while preserving the existing backend layers.
 
 ```text
 Bu projede eklediğim dosyadaki backend middleware ve server aşamasını sen uygula.
@@ -46,6 +47,8 @@ Sonunda değişiklikleri, test sonuçlarını ve öğrendiğimden emin olmam ger
 
 ### Parser
 
+**English summary:** Implement the TypeScript expression parser and its tests, including precedence, parentheses, square roots, and parse errors.
+
 ```text
 Eklediğim dosyadaki frontend parser aşamasını bu projede sen uygula.
 Önce mevcut repo, branch ve Git durumunu incele. Server aşaması main'e merge edilmişse feat/frontend branch'inde çalış. Mevcut değişiklikleri koru.
@@ -67,6 +70,8 @@ Sonunda değişiklikleri, test sonuçlarını ve mülakatta açıklayabileceğim
 ```
 
 ### Evaluator
+
+**English summary:** Add source spans and a sequential, cancellable evaluator with typed error handling and tests.
 
 ```text
 Context: React + TypeScript calculator frontend in ~/calculator/frontend (branch feat/frontend).
@@ -129,6 +134,8 @@ Do not push, merge, reset, or touch backend files. If a test seems wrong, tell m
 
 ### API client
 
+**English summary:** Integrate the fetch-based calculator adapter, error messages, MSW tests, and the Vite development proxy.
+
 ```text
 Bu ZIP içindeki CODEX_TASK.md dosyasını oku ve uygula.
 Mevcut calculator projemle entegre et.
@@ -137,6 +144,8 @@ Push veya merge yapma.
 ```
 
 ### Reducer
+
+**English summary:** Implement the pure calculator state reducer against the supplied tests, including editing, FIX, Ans, and stale-result handling.
 
 ```text
 REDUCER_TASK.md dosyasını oku ve reducer'ı uygula.
@@ -148,6 +157,8 @@ Push veya merge yapma.
 
 ### React interface
 
+**English summary:** Integrate the React hook, keyboard controls, and calculator UI, then verify tests, builds, and the backend proxy.
+
 ```text
 ZIP içindeki UI_TASK.md dosyasını oku ve uygula.
 Mevcut calculator projesine hook ve UI dosyalarını entegre et.
@@ -158,6 +169,8 @@ Push veya merge yapma.
 ```
 
 ### Visual adjustments
+
+**English summary:** Remove the repeated heading and decorative indicator, simplify the page background, and preserve existing calculator behavior.
 
 ```text
 Hesap makinesinin görsel tasarımında küçük düzenlemeler yap.
@@ -181,6 +194,8 @@ Push veya merge yapma.
 ```
 
 ### Delivery audit
+
+**English summary:** Audit the project against the assignment, run tests and live checks, complete documentation, and push verified changes.
 
 ```text
 Bu projeyi teslim öncesi kapsamlı şekilde denetle. Gereksinimleri karşılıyorsa eksikleri tamamla ve GitHub’a push et.
@@ -226,6 +241,7 @@ Sonunda şunları paylaş:
 ```
 
 ## Supplied ZIP task instructions
+
 ### API client integration
 
 Integrate the three files under frontend/src/api into the existing calculator repository on feat/frontend.
@@ -324,6 +340,8 @@ The interface uses a dark calculator body and a light, horizontally scrollable L
 
 ## Docker support (Codex)
 
+**English summary:** Add multi-stage Docker builds and Compose with Nginx proxying the Go API, update the README, and verify the deployment.
+
 ```text
 Projeye Docker desteği ekle.
 
@@ -351,3 +369,28 @@ Güvenliyse main'e al ve normal push yap. Force push kullanma.
 
 Docker doğrulanamazsa bunu açıkça raporla.
 ```
+
+## Reviews and follow-up work
+
+### Independent audit (prompt drafted in Claude)
+
+**English summary:** Read-only audit of the finished repository against the assignment and
+the agreed design contract: run all tests, exercise the API with curl, run the Docker stack,
+follow the README literally, check the prompt log and git history, and report verdicts with
+evidence.
+
+### Audit fixes (prompt drafted in Claude)
+
+**English summary:** Fix the audit findings in separate commits: FIX presets (Auto, 0, 2, 4,
+8), highlight the failing tokens on the LCD, support PORT and LOG_LEVEL, remove Vite starter
+files, add an App smoke test, cap typed operands at 256 characters, update the README and
+design notes.
+
+### Docker hardening (prompt drafted in Claude)
+
+**English summary:** Run unprivileged nginx, pin image versions, add JSON error responses and
+timeouts to the proxy, add a frontend health check.
+
+### Documentation review
+
+**English summary:** Review the README and AI disclosure for a hiring reviewer. Add an HTTP error-code table, a project directory guide and clear instructions for opening the calculator. Preserve the original prompts and shared conversation links.
