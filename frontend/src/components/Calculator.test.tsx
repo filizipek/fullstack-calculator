@@ -127,6 +127,42 @@ describe('calculator interface', () => {
     expect(value()).toHaveTextContent('9');
   });
 
+  it('marks only the failing group and clears the marks on editing', async () => {
+    const user = userEvent.setup();
+    const calc = fakeCalculator();
+    calc.divide = vi.fn(async () => { throw new CalculatorError('division_by_zero', 'Cannot divide by zero'); });
+    render(<Calculator calculator={calc} />);
+    await user.keyboard('(1+2)*(3/0)=');
+    await screen.findByText('Cannot divide by zero');
+    const display = screen.getByRole('group', { name: 'Expression' });
+    const tokens = Array.from(display.querySelectorAll('.calc-line > span'));
+    expect(tokens.map(t => t.textContent).join('')).toBe('(1+2)×(3÷0)');
+    expect(Array.from(display.querySelectorAll('.lcd-token--error'))).toEqual(tokens.slice(6, 11));
+    await user.keyboard('7');
+    expect(display.querySelector('.lcd-token--error')).toBeNull();
+  });
+
+  it('marks a missing operand after the last token until AC', async () => {
+    const user = userEvent.setup();
+    render(<Calculator calculator={fakeCalculator()} />);
+    await user.keyboard('1+=');
+    const display = screen.getByRole('group', { name: 'Expression' });
+    expect(display.querySelector('.lcd-token--error:last-child')).toHaveTextContent('^');
+    expect(display).toHaveTextContent('1+^');
+    await user.click(button('Clear'));
+    expect(display.querySelector('.lcd-token--error')).toBeNull();
+  });
+
+  it('marks the token at the parse error index', async () => {
+    const user = userEvent.setup();
+    render(<Calculator calculator={fakeCalculator()} />);
+    await user.keyboard('1+');
+    await user.click(button('Toggle sign'));
+    await user.keyboard('=');
+    const display = screen.getByRole('group', { name: 'Expression' });
+    expect(display.querySelector('.lcd-token--error')).toHaveTextContent('-');
+  });
+
   it('shows calculator errors and allows recovery', async () => {
     const user = userEvent.setup();
     const calc = fakeCalculator();

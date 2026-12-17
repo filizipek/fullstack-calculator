@@ -59,7 +59,16 @@ export function Calculator({ calculator }: { calculator?: Calculator }) {
   const valueRef = useRef<HTMLDivElement>(null);
   useCalculatorKeyboard(root, dispatch);
 
-  const expression = [...state.tokens.map(tokenLabel), ...(state.entry ? [state.entry] : [])].join(' ');
+  const labels = state.tokens.map(tokenLabel);
+  if (state.entry) labels.push(state.entry);
+  const { error } = state;
+  const errorAtEnd = error?.kind === 'parse' && error.index === labels.length;
+  function isMarked(index: number) {
+    if (!error) return false;
+    return error.kind === 'parse'
+      ? index === error.index
+      : index >= error.span.start && index < error.span.end;
+  }
   const lastNumber = [...state.tokens].reverse().find((token) => token.kind === 'number');
   const value = state.entry || (lastNumber?.kind === 'number' ? lastNumber.text : '0');
   const errorText = state.error?.kind === 'calculation'
@@ -73,7 +82,13 @@ export function Calculator({ calculator }: { calculator?: Calculator }) {
     for (const element of [expressionRef.current, valueRef.current]) {
       if (element) element.scrollLeft = element.scrollWidth;
     }
-  }, [expression, value, errorText]);
+    const display = expressionRef.current;
+    const mark = display?.querySelector<HTMLElement>('.lcd-token--error');
+    if (display && mark) {
+      const offset = mark.getBoundingClientRect().left - display.getBoundingClientRect().left;
+      if (offset < 0) display.scrollLeft += offset;
+    }
+  }, [state.tokens, state.entry, value, error]);
 
   function keyButton(key: Key) {
     const allowed = key.action.type === 'clear' || key.action.type === 'fix';
@@ -98,7 +113,14 @@ export function Calculator({ calculator }: { calculator?: Calculator }) {
         </div>
         <div className="calc-scroll calc-expression" ref={expressionRef} tabIndex={0}
           role="group" aria-label="Expression">
-          <span className="calc-line">{state.phase === 'result' ? ' ' : expression || ' '}</span>
+          <span className="calc-line">
+            {state.phase === 'result' || !labels.length ? ' ' : labels.map((label, index) => (
+              <span key={index} className={isMarked(index) ? 'lcd-token--error' : undefined}>
+                {label}
+              </span>
+            ))}
+            {errorAtEnd && <span className="lcd-token--error" aria-label="Missing operand">^</span>}
+          </span>
         </div>
         <div className="calc-scroll calc-value" ref={valueRef} tabIndex={0}
           role="group" aria-label="Current value">
