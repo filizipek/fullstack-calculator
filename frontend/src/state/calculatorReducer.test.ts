@@ -45,6 +45,23 @@ describe('calculator reducer', () => {
     expect(press(key('decimal'), digit('5')).entry).toBe('0.5');
   });
 
+  it('stops at 256 characters and allows editing or starting another operand', () => {
+    const full = press(...Array<CalculatorAction>(256).fill(digit('9')));
+    expect(full.entry).toBe('9'.repeat(256));
+    expect(calculatorReducer(full, digit('1'))).toBe(full);
+    expect(calculatorReducer(full, key('decimal'))).toBe(full);
+    expect(calculatorReducer(full, key('negate'))).toBe(full);
+    const shorter = calculatorReducer(full, key('backspace'));
+    expect(calculatorReducer(shorter, digit('1')).entry).toBe('9'.repeat(255) + '1');
+    expect(calculatorReducer(calculatorReducer(full, op('+')), digit('2')).entry).toBe('2');
+  });
+
+  it('counts the minus sign and decimal point toward the operand limit', () => {
+    const full = press(key('negate'), key('decimal'), ...Array<CalculatorAction>(254).fill(digit('7')));
+    expect(full.entry).toBe('-0.' + '7'.repeat(253));
+    expect(calculatorReducer(full, key('negate')).entry).toBe('0.' + '7'.repeat(253));
+  });
+
   it('toggles the sign of an operand with the negative key', () => {
     expect(press(key('negate'), digit('3')).entry).toBe('-3');
     expect(press(digit('3'), key('negate'), key('negate')).entry).toBe('3');
